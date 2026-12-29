@@ -99,6 +99,19 @@ export function requestHandler(deps: HttpDeps) {
         await deps.registry.create(game);
         return send(res, 201, { gameId: game.gameId });
       }
+      const quit = /^\/internal\/games\/([A-Za-z0-9_-]{1,100})\/quit$/.exec(path);
+      if (req.method === 'POST' && quit) {
+        const body = await readBody(req);
+        let userId: unknown;
+        try {
+          userId = (JSON.parse(body ?? '') as { userId?: unknown } | null)?.userId;
+        } catch {
+          // reported below
+        }
+        if (typeof userId !== 'string') return fail(res, 400, 'BAD_REQUEST', 'userId is required.');
+        deps.registry.get(quit[1]!)?.quit(userId);
+        return send(res, 200, { ok: true });
+      }
       const match = /^\/internal\/games\/([A-Za-z0-9_-]{1,100})$/.exec(path);
       if (req.method === 'GET' && match) return send(res, 200, { status: deps.registry.status(match[1]!) });
     }

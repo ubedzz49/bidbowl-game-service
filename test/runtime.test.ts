@@ -116,6 +116,17 @@ describe('game runtime', () => {
     expect(JSON.parse(d.snapshots.data.get('g1')!)).toMatchObject({ state: { phase: 'finished' } });
   });
 
+  it('gives a quitter\'s seat to the computer for good', async () => {
+    const a = connect(0);
+    connect(1);
+    const user = game().userAt(0)!;
+    game().quit(user);
+    expect(a.closed).toBe('gone');
+    expect(game().state.teams[0]!.away).toBe(true);
+    expect(game().userAt(0)).toBeNull();
+    expect(game().state.teams[1]!.away).toBe(false);
+  });
+
   it('allows one emote per seat every two seconds', async () => {
     const a = connect(0);
     expect(game().emote(0, 'gg')).toBe(true);

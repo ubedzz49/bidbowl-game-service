@@ -132,6 +132,20 @@ export class GameRuntime {
     else this.schedule(command.type === 'TICK' && !changed ? IDLE_TICK_MS : 0);
   }
 
+  /** The user gave the game up: the computer keeps the seat and the result no longer counts for them. */
+  quit(userId: string): void {
+    const seat = this.snapshot.userIds.indexOf(userId);
+    if (seat < 0 || this.snapshot.end || this.stopped) return;
+    this.snapshot = { ...this.snapshot, userIds: this.snapshot.userIds.map((id, i) => (i === seat ? null : id)) };
+    this.clear(this.awayTimers.get(seat));
+    this.awayTimers.delete(seat);
+    this.connections.remove(seat)?.close('gone');
+    this.sendPresence();
+    this.save();
+    this.dispatch({ type: 'SET_AWAY', seat, away: true });
+    this.watchAbandon();
+  }
+
   emote(seat: number, key: string): boolean {
     const now = this.deps.clock.now();
     if (now - (this.lastEmote.get(seat) ?? -Infinity) < this.deps.timings.emoteMs) return false;

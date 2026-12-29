@@ -16,6 +16,13 @@ export class ConnectionRegistry {
     return this.bySeat.get(connection.seat) === connection && this.bySeat.delete(connection.seat);
   }
 
+  /** Takes one seat's connection out, so the caller can close it for good. */
+  remove(seat: number): Connection | undefined {
+    const connection = this.bySeat.get(seat);
+    this.bySeat.delete(seat);
+    return connection;
+  }
+
   isOnline(seat: number): boolean {
     return this.bySeat.has(seat);
   }
